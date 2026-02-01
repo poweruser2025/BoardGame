@@ -4,12 +4,10 @@ pipeline {
 
     tools {
         jdk 'jdk17'
-        maven 'maven3'
-    }
+        maven 'maven3' }
 
     environment {
-        SCANNER_HOME = tool 'sonar-scanner'
-    }
+        SCANNER_HOME = tool 'sonar-scanner' }
 
     stages {
 
@@ -17,52 +15,50 @@ pipeline {
             steps {
                 git branch: 'main',
                     credentialsId: 'git-cred',
-                    url: 'https://github.com/poweruser2025/BoardGame.git'
-            }
-        }
+                    url: 'https://github.com/poweruser2025/BoardGame.git' }
+                 } 
+            
 
         stage('Compile') {
             steps {
-                sh "mvn compile"
-            }
+                sh "mvn compile" }
         }
 
         stage('Test') {
             steps {
-                sh "mvn test"
-            }
+                sh "mvn test" }
         }
+      
 
         stage('File System Scan') {
             steps {
-                sh "trivy fs --format table -o trivy-fs-report.html ."
+                sh "trivy fs --format table -o trivy-fs-report.html ." }
             }
-        }
+       
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('sonar') {
-                    sh """
-                        ${SCANNER_HOME}/bin/sonar-scanner \
-                        -Dsonar.projectName=BoardGame \
-                        -Dsonar.projectKey=BoardGame \
-                        -Dsonar.java.binaries=.
-                    """
-                }
-            }
-        }
+                   withSonarQubeEnv('sonar') {
+                            sh """  ${SCANNER_HOME}/bin/sonar-scanner \
+                                    -Dsonar.projectName=BoardGame \
+                                    -Dsonar.projectKey=BoardGame \
+                                    -Dsonar.java.binaries=.
+            """}
+        }}
+ 
+
+        
 
         stage('Quality Gate') {
             steps {
                 script {
-                    waitForQualityGate abortPipeline: false
-                }
-            }
-        }
+                    waitForQualityGate abortPipeline: false }
+            }   
+            
 
         stage('Build') {
             steps {
-                sh "mvn package"
+                sh "mvn package" }
             }
         }
 
@@ -124,5 +120,6 @@ pipeline {
                 }
             }
         }
+    
     }
 }
